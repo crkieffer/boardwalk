@@ -1,0 +1,335 @@
+.scrumboard-window, .scrumboard-preview, tooltip { font-size: 80%; }
+window.scrumboard-window { background-color: @window_bg_color; }
+.scrumboard-board-background { background-color: shade(@window_bg_color, 0.88); }
+.scrumboard-window text > placeholder,
+.scrumboard-window label.scrumboard-description-placeholder {
+    font-weight: normal;
+}
+.scrumboard-comment-text, .scrumboard-description-text {
+    font-weight: normal;
+}
+entry.scrumboard-editor-title {
+    min-height: 0;
+    padding: 12px 28px 12px 12px;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+    font-weight: bold;
+}
+entry.scrumboard-editor-title.error {
+    box-shadow: inset 0 0 0 1px @error_color;
+}
+entry.scrumboard-inline-title {
+    min-height: 0;
+    padding: 0;
+    background-color: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    outline: none;
+}
+entry.scrumboard-inline-title.error {
+    box-shadow: inset 0 0 0 1px @error_color;
+}
+.scrumboard-comment-toolbar > button,
+.scrumboard-comment-toolbar > menubutton > button {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+}
+button.scrumboard-comment-post {
+    min-height: 24px;
+    padding: 0 10px;
+}
+label.scrumboard-comment-delete,
+label.scrumboard-comment-delete link,
+label.scrumboard-archive-link,
+label.scrumboard-archive-link link {
+    color: alpha(@window_fg_color, 0.55);
+}
+.scrumboard-list {
+    background-color: alpha(@window_fg_color, 0.035);
+    border: 1px solid alpha(@window_fg_color, 0.06);
+    border-radius: 16px;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.scrumboard-note-card {
+    background-color: alpha(@window_fg_color, 0.035);
+    border: 1px solid alpha(@window_fg_color, 0.06);
+    border-radius: 12px;
+}
+.scrumboard-note-card scrolledwindow,
+.scrumboard-note-card textview.scrumboard-note-text {
+    background-color: transparent;
+}
+textview.scrumboard-note-text { font-size: 110%; }
+.scrumboard-list:hover { border-color: alpha(@accent_bg_color, 0.35); }
+.scrumboard-editor-section {
+    background-color: alpha(@window_fg_color, 0.035);
+    border: 1px solid alpha(@window_fg_color, 0.06);
+    border-radius: 12px;
+    padding: 8px;
+}
+.scrumboard-list.drop-active { border-color: alpha(@accent_bg_color, 0.35); }
+.scrumboard-list:hover.card-hover { border-color: alpha(@window_fg_color, 0.06); }
+.scrumboard-list:hover.card-hover.drop-active { border-color: alpha(@accent_bg_color, 0.35); }
+.scrumboard-list:drop(active) { box-shadow: none; }
+.scrumboard-columns:drop(active) {
+    background-color: transparent;
+    box-shadow: none;
+}
+.scrumboard-columns.list-dragging .scrumboard-list {
+    border-color: alpha(@window_fg_color, 0.06);
+    box-shadow: none;
+}
+.scrumboard-card.dragging, .scrumboard-list.dragging { opacity: 0.4; }
+.scrumboard-card { border-radius: 8px; }
+.scrumboard-card {
+    border: 1px solid transparent;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.scrumboard-card:hover {
+    border-color: alpha(@accent_bg_color, 0.45);
+    box-shadow: 0 2px 6px alpha(black, 0.12);
+}
+.scrumboard-popup-content {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+.scrumboard-popup-content.scrumboard-popup-opening {
+    opacity: 0.7;
+    transform: translateY(4px);
+}
+.scrumboard-card-button { padding: 0; border-radius: 8px; }
+.scrumboard-card-header {
+    border-radius: 8px 8px 0 0;
+}
+button.scrumboard-header-color {
+    min-width: 32px;
+    min-height: 24px;
+    padding: 4px;
+    border-radius: 5px;
+    color: white;
+}
+.scrumboard-card-title { font-weight: normal; }
+.scrumboard-zoom { padding: 1px; }
+.scrumboard-zoom button { background: none; box-shadow: none; border: none; min-height: 24px;
+    min-width: 28px; padding: 0 6px; border-radius: 999px; }
+.scrumboard-zoom button:hover { background-color: alpha(@window_fg_color, 0.12); }
+.scrumboard-zoom .scrumboard-zoom-label { min-width: 48px; font-size: 90%; font-weight: bold; }
+button.scrumboard-plus, button.image-button.scrumboard-plus,
+.scrumboard-zoom button.scrumboard-plus {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 9999px;
+    background: alpha(@window_fg_color, 0.12);
+    box-shadow: none;
+}
+button.scrumboard-plus:hover, .scrumboard-zoom button.scrumboard-plus:hover {
+    background: alpha(@window_fg_color, 0.2);
+}
+headerbar.scrumboard-sidebar-header {
+    background: @window_bg_color;
+}
+.scrumboard-sidebar-section-header {
+    padding: 2px 6px;
+}
+.scrumboard-help-button:checked image { color: @accent_color; }
+.scrumboard-help-chapters { background-color: alpha(@window_fg_color, 0.03); }
+button.scrumboard-help-row { padding: 6px 10px; border-radius: 8px; font-weight: normal; }
+button.scrumboard-help-depth-0 image { color: @accent_color; }
+button.scrumboard-help-selected { background-color: alpha(@window_fg_color, 0.12);
+    box-shadow: inset 3px 0 0 @accent_bg_color; }
+button.scrumboard-help-selected image { color: @accent_color; }
+.scrumboard-help-heading-icon { color: @accent_color; }
+.scrumboard-created-date { transform: translate(0, 2px); }
+entry.scrumboard-search-field {
+    background-color: alpha(@window_fg_color, 0.08);
+    border-radius: 8px;
+    padding-left: 12px;
+    padding-right: 12px;
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+button.scrumboard-search-button {
+    border: none;
+    box-shadow: none;
+    outline: none;
+}
+.scrumboard-search-popup button.scrumboard-search-result {
+    padding: 4px 0;
+    border: none;
+}
+label.scrumboard-search-more link {
+    color: alpha(@window_fg_color, 0.7);
+}
+.scrumboard-archive-item { margin-bottom: 8px; }
+.scrumboard-label { padding: 2px 6px; border-radius: 5px; color: #ffffff; }
+.scrumboard-label.scrumboard-selected-label {
+    min-height: 24px;
+    padding: 0 6px;
+    font-size: 90%;
+}
+button.scrumboard-add-small, button.image-button.scrumboard-add-small,
+menubutton.scrumboard-date-edit > button {
+    min-width: 24px;
+    min-height: 24px;
+    padding: 0;
+    -gtk-icon-size: 14px;
+}
+button.scrumboard-add-small:not(.scrumboard-plus),
+button.image-button.scrumboard-add-small:not(.scrumboard-plus),
+menubutton.scrumboard-date-edit > button {
+    background: none;
+    box-shadow: none;
+}
+menubutton.scrumboard-date-edit > button { border-radius: 9999px; }
+.scrumboard-card-label {
+    min-width: 24px;
+    min-height: 5px;
+    border-radius: 3px;
+}
+flowbox.scrumboard-card-labels > flowboxchild { padding: 0; }
+.scrumboard-card-date, .scrumboard-search-context { font-weight: normal; font-size: 85%; }
+.scrumboard-card-date-row image { -gtk-icon-size: 12px; }
+button.scrumboard-label-choice { padding: 0; }
+menubutton.scrumboard-checklist-date > button { font-size: 85%; }
+.scrumboard-date-menu { font-size: 90%; }
+.scrumboard-date-menu label, .scrumboard-date-menu button,
+.scrumboard-date-menu checkbutton, .scrumboard-date-menu spinbutton {
+    font-weight: normal;
+}
+.scrumboard-date-menu label.scrumboard-popup-title {
+    font-size: 111.111%;
+    font-weight: bold;
+}
+.scrumboard-date-menu button { min-height: 24px; padding: 4px 8px; }
+.scrumboard-date-menu button.scrumboard-add-small { padding: 0; }
+.scrumboard-date-menu button.scrumboard-header-image {
+    min-width: 0;
+    padding: 2px;
+    border-radius: 8px;
+}
+calendar.scrumboard-card-calendar {
+    background: alpha(currentColor, 0.1);
+    border-radius: 8px;
+    padding: 6px;
+}
+checkbutton.scrumboard-soft-check > check {
+    min-width: 14px;
+    min-height: 14px;
+    background: none;
+    border: 1px solid alpha(currentColor, 0.65);
+    border-radius: 4px;
+    color: inherit;
+    box-shadow: none;
+    padding: 4px;
+    margin: 0;
+}
+checkbutton.scrumboard-soft-check > check:hover {
+    border-color: currentColor;
+}
+checkbutton.scrumboard-soft-check > check:active {
+    border-color: currentColor;
+}
+.scrumboard-date-menu checkbutton.scrumboard-soft-check > label {
+    margin-left: 8px;
+}
+.scrumboard-date-menu checkbutton.scrumboard-soft-check:dir(rtl) > label {
+    margin-left: 0;
+    margin-right: 8px;
+}
+.scrumboard-label.green, .scrumboard-card-label.green { background-color: #276b36; }
+.scrumboard-label.yellow, .scrumboard-card-label.yellow { background-color: #795800; }
+.scrumboard-label.orange, .scrumboard-card-label.orange { background-color: #995000; }
+.scrumboard-label.red, .scrumboard-card-label.red { background-color: #a51d2d; }
+.scrumboard-label.purple, .scrumboard-card-label.purple { background-color: #704396; }
+.scrumboard-label.blue, .scrumboard-card-label.blue { background-color: #1c71b8; }
+.scrumboard-label.pink, .scrumboard-card-label.pink { background-color: #a53775; }
+.scrumboard-label.gray, .scrumboard-card-label.gray { background-color: #5e646c; }
+button.scrumboard-complete, button.scrumboard-complete.image-button {
+    min-width: 14px;
+    min-height: 14px;
+    padding: 0;
+    margin: 0 0 0 6px;
+    border-radius: 7px;
+    border: none;
+    background: none;
+    box-shadow: none;
+    color: alpha(@window_fg_color, 0.35);
+    -gtk-icon-size: 8px;
+    transition: none;
+}
+.scrumboard-scrollbar > button.flat {
+    min-width: 14px;
+    min-height: 14px;
+    padding: 0;
+    border-radius: 4px;
+    -gtk-icon-size: 10px;
+}
+.scrumboard-list-count { font-feature-settings: "tnum"; }
+button.scrumboard-complete:hover, button.scrumboard-complete.image-button:hover {
+    color: @window_fg_color;
+}
+button.scrumboard-complete.completed, button.scrumboard-complete.completed.image-button {
+    color: @window_fg_color;
+}
+button.scrumboard-complete.completed .scrumboard-complete-circle { color: #58ad68; }
+button.scrumboard-complete.completed .scrumboard-complete-check { color: #ffffff; }
+button.scrumboard-complete.scrumboard-editor-complete {
+    margin: 0;
+}
+.scrumboard-resize-grip {
+    margin: 2px;
+    opacity: 0.5;
+}
+.scrumboard-resize-grip:hover { opacity: 1; }
+.scrumboard-placeholder {
+    min-height: 44px;
+    border: 2px dashed alpha(@accent_bg_color, 0.35);
+    border-radius: 8px;
+    background-color: alpha(@accent_bg_color, 0.08);
+}
+.scrumboard-list-placeholder {
+    border-color: alpha(@accent_bg_color, 0.75);
+    border-radius: 16px;
+    background-color: alpha(@accent_bg_color, 0.15);
+}
+.scrumboard-description-resize-grip { opacity: 0.5; }
+.scrumboard-description-resize-grip:hover { opacity: 1; }
+.scrumboard-header-actions button {
+    min-width: 16px;
+    padding-left: 4px;
+    padding-right: 4px;
+    margin: 0;
+}
+button.scrumboard-dots-button,
+button.scrumboard-dots-button:hover,
+button.scrumboard-dots-button:active,
+button.scrumboard-dots-button:focus {
+    background: none;
+    box-shadow: none;
+}
+button.scrumboard-sidebar-actions {
+    min-height: 0;
+    padding-top: 2px;
+    padding-bottom: 0;
+}
+.scrumboard-list-actions button.scrumboard-list-pin {
+    min-width: 16px;
+    padding-left: 0;
+    padding-right: 0;
+    margin: 0;
+}
+.scrumboard-pin image {
+    -gtk-icon-transform: rotate(45deg);
+    transition: -gtk-icon-transform 200ms ease, color 200ms ease;
+}
+.scrumboard-pin:checked image {
+    -gtk-icon-transform: none;
+}

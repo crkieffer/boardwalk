@@ -1,0 +1,7 @@
+/graphify-out/
+/boardwalk-proposals/
+/schemas/gschemas.compiled
+/board.json
+/.env
+/.env.*
+*.shell-extension.zip

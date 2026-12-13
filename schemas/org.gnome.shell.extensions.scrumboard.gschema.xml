@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.scrumboard" path="/org/gnome/shell/extensions/scrumboard/">
+    <key name="pinned" type="b">
+      <default>false</default>
+      <summary>Keep the board above other windows</summary>
+    </key>
+    <key name="text-scale" type="d">
+      <default>1.0</default>
+      <range min="0.8" max="1.6"/>
+      <summary>Text size of the board window</summary>
+    </key>
+  </schema>
+</schemalist>

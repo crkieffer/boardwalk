@@ -1,0 +1,12 @@
+{
+  "uuid": "boardwalk@crk",
+  "name": "Boardwalk",
+  "url": "https://github.com/crkieffer/boardwalk",
+  "description": "Project management boards plus notes in one window that floats above your work. Plan projects, track cards and capture ideas without leaving your editor.",
+  "shell-version": [
+    "50"
+  ],
+  "version": 1,
+  "settings-schema": "org.gnome.shell.extensions.scrumboard",
+  "version-name": "1.1.0"
+}
