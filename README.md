@@ -38,7 +38,6 @@ gnome-extensions pack --force \
   --extra-source=noteProtection.js --extra-source=window.css \
   --extra-source=comments.js --extra-source=icons.js --extra-source=noteCrypto.js \
   --extra-source=helpContent.js --extra-source=helpView.js --extra-source=prefsView.js \
-  --extra-source=comment-symbolic.svg --extra-source=archive-symbolic.svg \
   --extra-source=icons --extra-source=spellCheck.js --extra-source=dateFormat.js \
   --extra-source=header-images --extra-source=vendor \
   --out-dir=/tmp .
@@ -71,6 +70,6 @@ board; panel placement and pinning require the enabled Shell extension.
 Boardwalk is licensed under GPL-3.0-or-later; see [LICENSE](LICENSE).
 Bundled third-party material retains its own license: Lucide icons
 ([license](icons/lucide/LICENSE), [current license](icons/lucide/LICENSE-current)),
-Phosphor icons ([license](icons/phosphor/LICENSE)), noble cryptography modules
+noble cryptography modules
 ([details](vendor/README.md)), and CC0 header photos
 ([sources](header-images/sources.json)).
