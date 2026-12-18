@@ -19,7 +19,7 @@ active attachments such as scripts, HTML, and SVG files.
 
 ## Requirements
 
-GNOME Shell 50, GJS, GTK 4.10 or newer, and libadwaita 1.5 or newer.
+GNOME Shell 48–50, GJS, GTK 4.10 or newer, and libadwaita 1.5 or newer.
 Spell checking requires `enchant-2`, `enchant-lsmod-2`, and an installed
 dictionary. It uses US English when available, otherwise the system language
 or another English dictionary. Spell checking runs locally.
@@ -29,6 +29,7 @@ or another English dictionary. Spell checking runs locally.
 From this directory:
 
 ```sh
+gjs -m tests/packaging.test.js
 glib-compile-schemas --strict schemas
 gnome-extensions pack --force \
   --extra-source=main.js --extra-source=board.js --extra-source=boardWindow.js \
@@ -43,6 +44,8 @@ gnome-extensions pack --force \
   --out-dir=/tmp .
 gnome-extensions install --force /tmp/boardwalk@crk.shell-extension.zip
 ```
+
+The packaging test rejects local workspace data and untracked bundled files.
 
 Log out and back in after the first installation on Wayland, then enable it:
 

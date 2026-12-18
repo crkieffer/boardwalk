@@ -162,7 +162,7 @@ try {
         legalBounds.get_y() > about.get_height() / 2,
     'About license is centered near the bottom of the window');
     const aboutImage = find(about, w => w instanceof Gtk.Image &&
-        w.get_icon_name() === 'scrumboard-symbolic');
+        w.get_gicon()?.get_file?.().get_basename() === 'scrumboard-symbolic.svg');
     const manager = Adw.StyleManager.get_default();
     const originalScheme = manager.color_scheme;
     try {
@@ -181,7 +181,7 @@ try {
             for (let y = 0; y < pixels.get_height(); y++) {
                 for (let x = 0; x < pixels.get_width(); x++) {
                     const offset = y * pixels.get_rowstride() + x * pixels.get_n_channels();
-                    if (data[offset + 3] < 240)
+                    if (data[offset + 3] < 128)
                         continue;
                     visible = true;
                     assert([foreground.red, foreground.green, foreground.blue].every((channel, index) =>

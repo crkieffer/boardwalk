@@ -2,6 +2,7 @@
 /boardwalk-proposals/
 /schemas/gschemas.compiled
 /board.json
+/attachments/
 /.env
 /.env.*
 *.shell-extension.zip

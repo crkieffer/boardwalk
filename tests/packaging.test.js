@@ -32,6 +32,7 @@ function run(argv) {
 try {
     run(['gnome-extensions', 'pack', '--force', ...sources, `--out-dir=${directory.get_path()}`, '.']);
     const files = new Set(run(['unzip', '-Z', '-1', archive.get_path()]).trim().split('\n'));
+    const tracked = new Set(run(['git', 'ls-files']).trim().split('\n'));
     for (const asset of [
         'window.css', 'header-images/sources.json',
         'schemas/org.gnome.shell.extensions.scrumboard.gschema.xml',
@@ -41,6 +42,10 @@ try {
         assert(!/^(?:tests|boardwalk-proposals|\.git|graphify-out)(?:\/|$)/.test(path) &&
             path !== 'schemas/gschemas.compiled',
         `Package excludes development files and compiled schemas: ${path}`);
+        assert(!/(?:^|\/)(?:board\.json|notes?\.json|attachments|\.env(?:\.[^/]*)?)(?:\/|$)/i.test(path),
+            `Package excludes workspace data and credentials: ${path}`);
+        assert(path.endsWith('/') || tracked.has(path),
+            `Package contains an untracked file: ${path}`);
     }
 
     const javascript = [...files].filter(path => path.endsWith('.js'));

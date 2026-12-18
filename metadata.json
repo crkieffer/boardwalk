@@ -4,6 +4,8 @@
   "url": "https://github.com/crkieffer/boardwalk",
   "description": "Project management boards plus notes in one window that floats above your work. Plan projects, track cards and capture ideas without leaving your editor.",
   "shell-version": [
+    "48",
+    "49",
     "50"
   ],
   "version": 1,

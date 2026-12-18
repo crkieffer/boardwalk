@@ -547,7 +547,8 @@ try {
         JSON.stringify({...activeBoard(listArchiveWorkspace).lists[0], archived: true}) &&
         !findTooltipButton(listArchiveWindow, 'List actions') &&
         !findTooltipButton(listArchiveWindow, 'Edit card') &&
-        findWidgets(listArchiveWindow, w => w instanceof Gtk.Stack)[0].get_visible_child_name() === 'empty',
+        findWidgets(listArchiveWindow, w => w instanceof Gtk.Stack && w.get_child_by_name('empty'))[0]
+            .get_visible_child_name() === 'empty',
     'Archiving the last visible list preserves every card and displays the empty-board state');
     listArchiveWindow.destroy();
     const reopenedListArchiveWindow = createBoardWindow(null, settings, store);
@@ -1274,7 +1275,7 @@ try {
             .some(label => label.get_label() === 'Decisions and follow-ups'),
     'The Notes sidebar shows note names and descriptions');
     notesList.emit('row-activated', noteRow());
-    const contentStack = findWidgets(window, w => w instanceof Gtk.Stack)[0];
+    const contentStack = findWidgets(window, w => w instanceof Gtk.Stack && w.get_child_by_name('note'))[0];
     const noteTextView = findWidgets(window, w => w.has_css_class('scrumboard-note-text'))[0];
     assert(contentStack.get_visible_child_name() === 'note' && noteTextView instanceof Gtk.TextView &&
         noteTextView.hexpand && noteTextView.vexpand,
@@ -2109,8 +2110,10 @@ try {
     const cardWidth = overdueFrame.get_width();
     const hiddenWidth = displayCards[3].get_width();
     assert(!findTooltipButton(overdueFrame, 'Edit'), 'The card has no edit icon taking space');
+    const naturalHiddenDate = dateOf(3).get_layout().copy();
+    naturalHiddenDate.set_width(-1);
     assert(dateOf(3).get_layout().get_line_count() === 1 && !dateOf(3).get_layout().is_ellipsized(),
-        'Date range and time fit on one line when the edit icon is hidden');
+        `Date range and time fit on one line when the edit icon is hidden (${dateOf(3).get_width()}/${naturalHiddenDate.get_pixel_size()[0]})`);
     completeReveal.reveal_child = true;
     settleLayout();
     assert(overdueFrame.get_width() === cardWidth && displayCards[3].get_width() === hiddenWidth,
@@ -2255,7 +2258,7 @@ try {
         settleLayout();
         const canvas = findWidgets(layoutWindow, w => w.has_css_class('scrumboard-board-background'))[0];
         const header = findWidgets(layoutWindow, w => w instanceof Adw.HeaderBar &&
-            findTooltipButton(w, 'Board menu'))[0];
+            findTooltipButton(w, 'About Boardwalk'))[0];
         const snapshot = new Gtk.Snapshot();
         Gtk.WidgetPaintable.new(layoutWindow).snapshot(snapshot, layoutWindow.get_width(), layoutWindow.get_height());
         const viewport = new Graphene.Rect();

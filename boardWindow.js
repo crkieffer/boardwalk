@@ -1738,7 +1738,7 @@ export function createBoardWindow(application, settings, store = new BoardStore(
             const text = start && due
                 ? `${start} - ${due}${card.dueTime ? `, ${card.dueTime}` : ''}`
                 : start ? `Started: ${start}` : `${due}${card.dueTime ? `, ${card.dueTime}` : ''}`;
-            const dateRow = new Gtk.Box({spacing: 4, css_classes: ['scrumboard-card-date-row']});
+            const dateRow = new Gtk.Box({spacing: 1, css_classes: ['scrumboard-card-date-row']});
             dateRow.append(new Gtk.Image({gicon: appIcon('clock'), css_classes: ['dim-label']}));
             const dateLabel = new Gtk.Label({
                 label: text, tooltip_text: text, xalign: 0, hexpand: true,
@@ -2330,11 +2330,8 @@ export function createBoardWindow(application, settings, store = new BoardStore(
             reportError(error);
             return;
         }
-        const theme = Gtk.IconTheme.get_for_display(display);
-        const iconDirectory = boardwalkArtwork().get_file().get_parent().get_path();
-        if (!theme.get_search_path().includes(iconDirectory))
-            theme.add_search_path(iconDirectory);
-        if (!theme.has_icon('scrumboard-symbolic')) {
+        const artwork = boardwalkArtwork();
+        if (!artwork.get_file().query_exists(null)) {
             reportError(new Error('Could not load the Boardwalk artwork.'));
             return;
         }
@@ -2349,7 +2346,7 @@ export function createBoardWindow(application, settings, store = new BoardStore(
             margin_start: 24, margin_end: 24, margin_bottom: 24,
         });
         content.append(new Gtk.Image({
-            icon_name: 'scrumboard-symbolic', pixel_size: 96, margin_top: 24,
+            gicon: artwork, pixel_size: 96, margin_top: 24,
         }));
         content.append(new Gtk.Label({label: 'Boardwalk', css_classes: ['title-1']}));
         content.append(new Gtk.Label({label: version, css_classes: ['dim-label']}));
