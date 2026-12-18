@@ -1,7 +1,7 @@
 import {
     addCard, addComment, addList, archiveAllCards, archiveCard, archiveList, createBoard, moveCard, moveList, orderList, removeCard, removeList, renameCard, renameList,
     isValidDate, setCardCompleted, setCardDescription, setCardDetails, validateBoard,
-    activeBoard, addBoard, addNote, createWorkspace, migrateBoard, protectNote, removeBoard, removeNote, renameBoard, selectBoard,
+    activeBoard, addBoard, addNote, createWorkspace, migrateBoard, moveBoard, moveNote, protectNote, removeBoard, removeNote, renameBoard, selectBoard,
     CARD_HEADER_COLORS, setCardHeaderColor, setCardHeaderImage, setListPinned, transferCard, validateWorkspace,
     validateComment, removeComment, restoreCard, restoreList, setBoardDescription, searchWorkspace,
     renameNote, setNoteContent, setNoteDescription, setProtectedNoteContent, unprotectNote,
@@ -441,6 +441,33 @@ throws(() => validateWorkspace({...createWorkspace('x'), activeBoardId: 'missing
 const legacyWorkspace = {
     version: 2, activeBoardId: 'legacy', boards: [{id: 'legacy', title: 'Board', lists: []}],
 };
+const ordering = createWorkspace('board-a');
+addBoard(ordering, 'board-b', 'Second');
+addNote(ordering, 'note-a', 'First');
+addNote(ordering, 'note-b', 'Second');
+moveBoard(ordering, 'board-b', -1);
+moveNote(ordering, 'note-a', 1);
+assert(ordering.boards.map(item => item.id).join(',') === 'board-b,board-a' &&
+    ordering.notes.map(item => item.id).join(',') === 'note-b,note-a' &&
+    ordering.activeBoardId === 'board-b' && validateWorkspace(ordering),
+'Sidebar items reorder independently without changing the active board');
+for (const action of [
+    () => moveBoard(ordering, 'board-b', -1), () => moveNote(ordering, 'note-a', 1),
+    () => moveBoard(ordering, 'missing', 1), () => moveNote(ordering, 'note-a', 0),
+]) {
+    const before = JSON.stringify(ordering);
+    throws(action, 'Invalid sidebar moves are rejected');
+    assert(JSON.stringify(ordering) === before, 'Rejected sidebar moves do not change the workspace');
+}
+setNoteContent(ordering, 'note-a', 'A😀B', [
+    {style: 'foreground', color: '#123abc', start: 1, end: 2},
+    {style: 'background', color: '#FEDCBA', start: 0, end: 3},
+]);
+assert(validateWorkspace(JSON.parse(JSON.stringify(ordering))), 'Note colors survive workspace validation');
+for (const color of ['red', '#1234', '#12345678', '#zzzzzz', null]) {
+    throws(() => setNoteContent(ordering, 'note-a', 'Text',
+        [{style: 'foreground', color, start: 0, end: 2}]), 'Invalid text colors are rejected');
+}
 assert(validateWorkspace(legacyWorkspace), 'Workspaces saved before Notes remain valid');
 addNote(legacyWorkspace, 'note-1', '  Meeting  ', '  Follow-up  ');
 assert(legacyWorkspace.notes[0].title === 'Meeting' &&

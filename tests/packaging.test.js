@@ -43,17 +43,34 @@ try {
         `Package excludes development files and compiled schemas: ${path}`);
     }
 
-    for (const path of files) {
-        if (!path.endsWith('.js'))
-            continue;
+    const javascript = [...files].filter(path => path.endsWith('.js'));
+    const launch = read(root.get_child('extension.js')).match(
+        /Gio\.Subprocess\.new\(\s*\[\s*['"]gjs['"]\s*,\s*['"]-m['"]\s*,\s*`\$\{this\.path\}\/([^`]+)`\s*\]/);
+    assert(launch && files.has(launch[1]), 'Extension launches a packaged GJS module using a recognizable argv');
+    const dependencies = new Map();
+    for (const path of javascript) {
         const file = root.resolve_relative_path(path);
+        const imported = [];
         const imports = read(file).matchAll(/(?:import|export)\s+(?:[^;'"]*?\s+from\s*)?['"](\.[^'"]+)['"]/gs);
         for (const match of imports) {
             const dependency = file.get_parent().resolve_relative_path(match[1]);
             const relative = root.get_relative_path(dependency);
             assert(relative && files.has(relative), `${path} requires missing ${match[1]}`);
+            imported.push(relative);
         }
+        dependencies.set(path, imported);
     }
+    const reachable = new Set();
+    const pending = ['extension.js', 'prefs.js', launch[1]];
+    while (pending.length) {
+        const path = pending.pop();
+        if (reachable.has(path))
+            continue;
+        reachable.add(path);
+        pending.push(...(dependencies.get(path) ?? []));
+    }
+    for (const path of javascript)
+        assert(reachable.has(path), `Packaged JavaScript is not reachable from an entrypoint: ${path}`);
 } finally {
     if (archive.query_exists(null))
         archive.delete(null);

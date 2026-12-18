@@ -64,6 +64,9 @@ example, with `GSETTINGS_BACKEND=memory gjs -m tests/layout.test.js`.
 GUI tests require a display and may briefly open windows. Some tests deliberately
 log simulated failures. Run `gjs -m main.js` to preview using your normal saved
 board; panel placement and pinning require the enabled Shell extension.
+The extension launches `main.js` in a separate GJS process; it and its imported
+modules are required by the board window, even though they are not loaded into
+GNOME Shell.
 
 ## License and credits
 

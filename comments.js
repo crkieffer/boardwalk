@@ -33,6 +33,17 @@ export function createRichTextEditor(properties = {}) {
         tags.set(style, tag);
     }
     const links = new Map();
+    const colors = new Map();
+    const colorTag = (style, color) => {
+        for (const [tag, value] of colors) {
+            if (value.style === style && value.color === color)
+                return tag;
+        }
+        const tag = new Gtk.TextTag({[style]: color});
+        buffer.tag_table.add(tag);
+        colors.set(tag, {style, color});
+        return tag;
+    };
     const linkTag = url => {
         const tag = new Gtk.TextTag({underline: Pango.Underline.SINGLE});
         buffer.tag_table.add(tag);
@@ -41,9 +52,10 @@ export function createRichTextEditor(properties = {}) {
     };
     const serialize = () => {
         const formats = [];
-        for (const [tag, style, url] of [
+        for (const [tag, style, extra] of [
             ...[...tags].map(([style, tag]) => [tag, style]),
-            ...[...links].map(([tag, url]) => [tag, 'link', url]),
+            ...[...links].map(([tag, url]) => [tag, 'link', {url}]),
+            ...[...colors].map(([tag, value]) => [tag, value.style, {color: value.color}]),
         ]) {
             const iter = buffer.get_start_iter();
             let start = iter.has_tag(tag) ? 0 : null;
@@ -51,16 +63,16 @@ export function createRichTextEditor(properties = {}) {
                 if (start === null) {
                     start = iter.get_offset();
                 } else {
-                    formats.push({style, start, end: iter.get_offset(), ...(url ? {url} : {})});
+                    formats.push({style, start, end: iter.get_offset(), ...extra});
                     start = null;
                 }
             }
             if (start !== null)
-                formats.push({style, start, end: buffer.get_char_count(), ...(url ? {url} : {})});
+                formats.push({style, start, end: buffer.get_char_count(), ...extra});
         }
         return {text: buffer.text, formats};
     };
-    const editor = {view, buffer, tags, links, linkTag, serialize, loading: false};
+    const editor = {view, buffer, tags, links, colors, linkTag, colorTag, serialize, loading: false};
     editor.load = ({text, formats}) => {
         editor.loading = true;
         buffer.begin_irreversible_action();
@@ -69,8 +81,13 @@ export function createRichTextEditor(properties = {}) {
             for (const tag of links.keys())
                 buffer.tag_table.remove(tag);
             links.clear();
+            for (const tag of colors.keys())
+                buffer.tag_table.remove(tag);
+            colors.clear();
             for (const format of formats) {
-                const tag = format.style === 'link' ? linkTag(format.url) : tags.get(format.style);
+                const tag = format.style === 'link' ? linkTag(format.url) :
+                    ['foreground', 'background'].includes(format.style) ?
+                        colorTag(format.style, format.color) : tags.get(format.style);
                 buffer.apply_tag(tag, buffer.get_iter_at_offset(format.start),
                     buffer.get_iter_at_offset(format.end));
             }
@@ -82,13 +99,15 @@ export function createRichTextEditor(properties = {}) {
     return editor;
 }
 
-export function createRichTextToolbar(editor) {
+export function createRichTextToolbar(editor, {colors: enableColors = false} = {}) {
     const {view, buffer, tags} = editor;
     const toolbar = new Gtk.Box({spacing: 0, css_classes: ['scrumboard-comment-toolbar']});
     let syncing = false;
     let inserting = false;
     let internalEdit = false;
     let typingStyles = [];
+    let activeColors = new Map();
+    let typingColors = new Map();
     const buttons = new Map();
     const syncButtons = () => {
         if (inserting || internalEdit || editor.loading)
@@ -99,6 +118,8 @@ export function createRichTextToolbar(editor) {
             iter.backward_char();
         for (const [style, button] of buttons)
             button.active = iter.has_tag(tags.get(style));
+        activeColors = new Map([...editor.colors].filter(([tag]) => iter.has_tag(tag))
+            .map(([, value]) => [value.style, value.color]));
         syncing = false;
     };
     const icons = {
@@ -132,6 +153,7 @@ export function createRichTextToolbar(editor) {
             return;
         inserting = true;
         typingStyles = [...buttons].filter(([, button]) => button.active).map(([style]) => style);
+        typingColors = new Map(activeColors);
     });
     buffer.connect_after('insert-text', (_buffer, location, text) => {
         if (internalEdit || editor.loading)
@@ -143,6 +165,14 @@ export function createRichTextToolbar(editor) {
             const from = buffer.get_iter_at_offset(start);
             const to = buffer.get_iter_at_offset(end);
             if (typingStyles.includes(style))
+                buffer.apply_tag(tag, from, to);
+            else
+                buffer.remove_tag(tag, from, to);
+        }
+        for (const [tag, value] of editor.colors) {
+            const from = buffer.get_iter_at_offset(start);
+            const to = buffer.get_iter_at_offset(end);
+            if (typingColors.get(value.style) === value.color)
                 buffer.apply_tag(tag, from, to);
             else
                 buffer.remove_tag(tag, from, to);
@@ -218,6 +248,65 @@ export function createRichTextToolbar(editor) {
         });
     }
 
+    if (enableColors) {
+        for (const [style, tooltip] of [['foreground', 'Font color'], ['background', 'Background color']]) {
+            const button = new Gtk.MenuButton({
+                label: style === 'foreground' ? 'A' : '▣', tooltip_text: tooltip,
+                focus_on_click: false, css_classes: ['flat'],
+            });
+            button.update_property([Gtk.AccessibleProperty.LABEL], [tooltip]);
+            const chooser = new Gtk.ColorChooserWidget({use_alpha: false});
+            const controls = new Gtk.Box({spacing: 6, halign: Gtk.Align.END});
+            const clear = new Gtk.Button({label: 'Default'});
+            const apply = new Gtk.Button({label: 'Apply', css_classes: ['suggested-action']});
+            controls.append(clear);
+            controls.append(apply);
+            const content = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL, spacing: 6,
+                margin_top: 8, margin_bottom: 8, margin_start: 8, margin_end: 8});
+            content.append(chooser);
+            content.append(controls);
+            button.popover = new Gtk.Popover({child: content});
+            toolbar.append(button);
+            let range = null;
+            button.popover.connect('show', () => {
+                const [selected, start, end] = buffer.get_selection_bounds();
+                range = selected ? [start.get_offset(), end.get_offset()] : null;
+                const rgba = new Gdk.RGBA();
+                rgba.parse(activeColors.get(style) ?? '#000000');
+                chooser.rgba = rgba;
+            });
+            const setColor = color => {
+                if (range) {
+                    buffer.begin_user_action();
+                    for (const [tag, value] of editor.colors) {
+                        if (value.style === style)
+                            buffer.remove_tag(tag, buffer.get_iter_at_offset(range[0]),
+                                buffer.get_iter_at_offset(range[1]));
+                    }
+                    if (color)
+                        buffer.apply_tag(editor.colorTag(style, color), buffer.get_iter_at_offset(range[0]),
+                            buffer.get_iter_at_offset(range[1]));
+                    buffer.end_user_action();
+                } else if (color) {
+                    editor.colorTag(style, color);
+                }
+                if (color)
+                    activeColors.set(style, color);
+                else
+                    activeColors.delete(style);
+                button.popdown();
+                view.grab_focus();
+            };
+            clear.connect('clicked', () => setColor(null));
+            apply.connect('clicked', () => {
+                const rgba = chooser.rgba;
+                const color = [rgba.red, rgba.green, rgba.blue]
+                    .map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('');
+                setColor(`#${color}`);
+            });
+        }
+    }
+
     const link = new Gtk.MenuButton({
         child: new Gtk.Image({gicon: appIcon('link'), valign: Gtk.Align.CENTER}), tooltip_text: 'Insert link',
         focus_on_click: false, css_classes: ['flat']});
@@ -290,6 +379,11 @@ function renderComment(comment, onError) {
         for (const [style, tag] of Object.entries({bold: 'b', italic: 'i', underline: 'u', strikethrough: 's'})) {
             if (formats.some(format => format.style === style))
                 run = `<${tag}>${run}</${tag}>`;
+        }
+        for (const style of ['foreground', 'background']) {
+            const color = formats.find(format => format.style === style);
+            if (color)
+                run = `<span ${style}="${escape(color.color)}">${run}</span>`;
         }
         const link = formats.find(format => format.style === 'link');
         if (link)

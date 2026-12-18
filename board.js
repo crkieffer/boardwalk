@@ -44,7 +44,7 @@ function validateHeaderImage(image) {
         throw new Error('Invalid card header image.');
 }
 
-export const COMMENT_STYLES = ['bold', 'italic', 'underline', 'strikethrough', 'link'];
+export const COMMENT_STYLES = ['bold', 'italic', 'underline', 'strikethrough', 'link', 'foreground', 'background'];
 
 export function isValidCommentLink(url) {
     return typeof url === 'string' &&
@@ -59,7 +59,9 @@ export function validateRichText(text, formats) {
         if (!format || !COMMENT_STYLES.includes(format.style) ||
             !Number.isInteger(format.start) || !Number.isInteger(format.end) ||
             format.start < 0 || format.start >= format.end || format.end > length ||
-            (format.style === 'link' && !isValidCommentLink(format.url)))
+            (format.style === 'link' && !isValidCommentLink(format.url)) ||
+            (['foreground', 'background'].includes(format.style) &&
+                (typeof format.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(format.color))))
             throw new Error('Invalid text formatting.');
     }
 }
@@ -552,6 +554,26 @@ export function addBoard(workspace, id, title, description = '') {
         createdAt: new Date().toISOString(), lists: [],
     });
     workspace.activeBoardId = id;
+}
+
+function moveSidebarItem(items, id, direction) {
+    const index = items.findIndex(item => item.id === id);
+    if (index < 0)
+        throw new Error('This item no longer exists.');
+    if (direction !== -1 && direction !== 1)
+        throw new Error('Invalid move direction.');
+    const destination = index + direction;
+    if (destination < 0 || destination >= items.length)
+        throw new Error('Cannot move this item farther.');
+    [items[index], items[destination]] = [items[destination], items[index]];
+}
+
+export function moveBoard(workspace, id, direction) {
+    moveSidebarItem(workspace.boards, id, direction);
+}
+
+export function moveNote(workspace, id, direction) {
+    moveSidebarItem(workspace.notes ?? [], id, direction);
 }
 
 export function renameBoard(workspace, id, title) {

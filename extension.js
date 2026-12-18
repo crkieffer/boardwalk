@@ -23,16 +23,16 @@ export default class ScrumboardExtension extends Extension {
             gicon: scrumboardIcon(),
             style_class: 'system-status-icon',
         }));
-        this._button.connect('button-press-event', () => {
+        this._buttonPressId = this._button.connect('button-press-event', () => {
             this._openBoard();
             return Clutter.EVENT_STOP;
         });
-        this._button.connect('touch-event', (_actor, event) => {
+        this._buttonTouchId = this._button.connect('touch-event', (_actor, event) => {
             if (event.type() === Clutter.EventType.TOUCH_END)
                 this._openBoard();
             return Clutter.EVENT_STOP;
         });
-        this._button.connect('key-press-event', (_actor, event) => {
+        this._buttonKeyId = this._button.connect('key-press-event', (_actor, event) => {
             const key = event.get_key_symbol();
             if (key === Clutter.KEY_Return || key === Clutter.KEY_space) {
                 this._openBoard();
@@ -91,10 +91,9 @@ export default class ScrumboardExtension extends Extension {
         if (this._launchPending)
             return;
         try {
-            const executable = GLib.find_program_in_path('gjs');
-            if (!executable)
+            if (!GLib.find_program_in_path('gjs'))
                 throw new Error('The gjs executable was not found.');
-            const process = Gio.Subprocess.new([executable, '-m', `${this.path}/main.js`],
+            const process = Gio.Subprocess.new(['gjs', '-m', `${this.path}/main.js`],
                 Gio.SubprocessFlags.NONE);
             const processes = this._processes;
             const cancellable = this._cancellable;
@@ -144,7 +143,12 @@ export default class ScrumboardExtension extends Extension {
             });
         this._processes.clear();
 
-        this._button?.destroy();
+        if (this._button) {
+            this._button.disconnect(this._buttonPressId);
+            this._button.disconnect(this._buttonTouchId);
+            this._button.disconnect(this._buttonKeyId);
+            this._button.destroy();
+        }
         this._button = null;
         this._settings = null;
     }

@@ -55,7 +55,7 @@ export const HELP = [
             },
             {
                 id: 'boards-manage', title: 'Rename, describe, delete', icon: 'pencil-simple', sections: [
-                    ['Board menu', 'Click the **three dots** beside a board in the sidebar for **Rename board**, **Edit description**, **Restore archived items**, or **Delete**.', 'dots-three'],
+                    ['Board menu', 'Click the **three dots** beside a board in the sidebar to move it up or down, rename it, edit its description, restore archived items, or delete it.', 'dots-three'],
                     ['Name and description', 'Rename a board without changing its lists or cards. Edit or clear its optional description; it appears beneath the board name in the sidebar and after a dot in the active board header.'],
                     ['Delete', '**Delete board** asks for confirmation before permanently removing the board, its lists, active and archived cards, and managed attachments. This cannot be undone.', 'x'],
                 ],
@@ -196,8 +196,8 @@ export const HELP = [
             {
                 id: 'notes-basic', title: 'Create notes', icon: 'plus', sections: [
                     ['Create a note', 'Open the sidebar and click **+** beside **Notes**. Enter a required note name and, optionally, a description. The new note opens ready for writing.'],
-                    ['Write and format', 'Write or paste in the note area. Use the formatting toolbar for bold, italic, underline, strikethrough, bulleted or numbered lists, links, and emoji. Text and formatting save automatically with your workspace.', 'text-align-left'],
-                    ['Select and manage notes', 'Choose a note in the sidebar to open it. Its **three-dot** menu offers **Rename note**, **Edit description**, and **Delete**. Deleting a note requires confirmation.'],
+                    ['Write and format', 'Write or paste in the note area. Use the formatting toolbar for bold, italic, underline, strikethrough, font and background colours, bulleted or numbered lists, links, and emoji. Select text to change its colour, or choose a colour before typing. Use **Default** to remove a colour. Text and formatting save automatically with your workspace.', 'text-align-left'],
+                    ['Select and manage notes', 'Choose a note in the sidebar to open it. Its **three-dot** menu lets you move it up or down, rename it, edit its description, or delete it. Deleting a note requires confirmation.'],
                     ['Description', 'A note description is optional and appears beneath its name in the sidebar. You can edit or clear it from the note menu.'],
                 ],
             },

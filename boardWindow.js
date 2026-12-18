@@ -11,7 +11,7 @@ import Pango from 'gi://Pango';
 import {
     addCard, addList, archiveAllCards, archiveCard, archiveList, moveCard, moveList, orderList, removeCard, removeList, renameCard, renameList,
     CARD_HEADER_COLORS, setCardCompleted,
-    activeBoard, addBoard, addNote, removeBoard, renameBoard, selectBoard, setBoardDescription,
+    activeBoard, addBoard, addNote, moveBoard, moveNote, removeBoard, renameBoard, selectBoard, setBoardDescription,
     renameNote, removeNote, setNoteContent, setNoteDescription, setProtectedNoteContent,
     cardFiles, listMoveRange, setCardHeaderColor, setCardHeaderImage, setListPinned,
 } from './board.js';
@@ -568,7 +568,7 @@ export function createBoardWindow(application, settings, store = new BoardStore(
         css_classes: ['scrumboard-note-text'],
     });
     const noteTextView = noteRichText.view;
-    const noteFormatting = createRichTextToolbar(noteRichText);
+    const noteFormatting = createRichTextToolbar(noteRichText, {colors: true});
     noteFormatting.toolbar.halign = Gtk.Align.START;
     noteFormatting.toolbar.margin_start = 8;
     noteFormatting.toolbar.margin_top = 6;
@@ -720,7 +720,8 @@ export function createBoardWindow(application, settings, store = new BoardStore(
     noteTextView.buffer.connect('changed', scheduleNoteSave);
     for (const signal of ['apply-tag', 'remove-tag']) {
         noteTextView.buffer.connect_after(signal, (_buffer, tag) => {
-            if ([...noteRichText.tags.values()].includes(tag) || noteRichText.links.has(tag))
+            if ([...noteRichText.tags.values()].includes(tag) || noteRichText.links.has(tag) ||
+                noteRichText.colors.has(tag))
                 scheduleNoteSave();
         });
     }
@@ -1467,7 +1468,7 @@ export function createBoardWindow(application, settings, store = new BoardStore(
 
     function renderSidebar() {
         boardList.remove_all();
-        for (const item of workspace.boards) {
+        for (const [index, item] of workspace.boards.entries()) {
             const rowContent = new Gtk.Grid({column_spacing: 6});
             rowContent.attach(new Gtk.Label({
                 label: item.title,
@@ -1485,6 +1486,22 @@ export function createBoardWindow(application, settings, store = new BoardStore(
             const more = iconButton('dots-three', 'Board actions');
             more.add_css_class('scrumboard-sidebar-actions');
             const actions = [{
+                iconName: 'caret-up',
+                label: 'Move up',
+                sensitive: index > 0,
+                onActivate: () => {
+                    if (flushNoteText())
+                        commitWorkspace(next => moveBoard(next, item.id, -1));
+                },
+            }, {
+                iconName: 'caret-down',
+                label: 'Move down',
+                sensitive: index < workspace.boards.length - 1,
+                onActivate: () => {
+                    if (flushNoteText())
+                        commitWorkspace(next => moveBoard(next, item.id, 1));
+                },
+            }, {
                 iconName: 'pencil-simple',
                 label: 'Rename board',
                 onActivate: () => editTitle(more, 'Rename Board', item.title, 'Save',
@@ -1517,7 +1534,7 @@ export function createBoardWindow(application, settings, store = new BoardStore(
                 boardList.select_row(row);
         }
         notesList.remove_all();
-        for (const note of workspace.notes ?? []) {
+        for (const [index, note] of (workspace.notes ?? []).entries()) {
             const rowContent = new Gtk.Grid({column_spacing: 6});
             rowContent.attach(new Gtk.Label({
                 label: note.title,
@@ -1535,6 +1552,22 @@ export function createBoardWindow(application, settings, store = new BoardStore(
             const more = iconButton('dots-three', 'Note actions');
             more.add_css_class('scrumboard-sidebar-actions');
             const actions = [{
+                iconName: 'caret-up',
+                label: 'Move up',
+                sensitive: index > 0,
+                onActivate: () => {
+                    if (flushNoteText())
+                        commitWorkspace(next => moveNote(next, note.id, -1));
+                },
+            }, {
+                iconName: 'caret-down',
+                label: 'Move down',
+                sensitive: index < workspace.notes.length - 1,
+                onActivate: () => {
+                    if (flushNoteText())
+                        commitWorkspace(next => moveNote(next, note.id, 1));
+                },
+            }, {
                 iconName: note.protected ? 'lock-open' : 'lock',
                 label: note.protected ? 'Remove protection' : 'Protect',
                 onActivate: () => {
